@@ -1,4 +1,4 @@
-# Classify documentation
+# Classify reference
 
 <a id="call-and-result"></a>
 <a id="define-your-own-categories"></a>
@@ -6,15 +6,15 @@
 <a id="optional-settings"></a>
 <a id="errors"></a>
 
-[API semantics and language references](docs/API.md) · [HTTP requests and errors](docs/api/http.md)
+[Classify text and read the result](docs/API.md) · [Send an HTTP request](docs/api/http.md)
 
 <a id="linux-requirements"></a>
 <a id="language-package-platform-support"></a>
 <a id="python-platform-support"></a>
 <a id="nodejs-platform-support"></a>
 
-[Supported platforms and model downloads](docs/platforms.md)
+[Check supported computers and languages](docs/platforms.md)
 
 <a id="deployment-options"></a>
 
-[Run the local API service](docs/service.md)
+[Speed up startup between runs](docs/service.md) · [Run an HTTP server](self-hosting/README.md)

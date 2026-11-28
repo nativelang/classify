@@ -9,12 +9,21 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
+import java.util.List;
+import java.util.Map;
+import java.util.LinkedHashMap;
 import java.nio.file.Path;
 import java.util.concurrent.TimeUnit;
 
 /** A local classifier. Reuse an instance for multiple requests and close it when done. */
 public final class Classifier implements AutoCloseable {
-    private record Request(String text, String[] categories) {}
+    public record Category(String id, String description, List<String> examples) {
+        public Category(String id, String description) { this(id, description, List.of()); }
+    }
+    public record Classification(String status, String category, Double score,
+                                 Map<String, Double> probabilities, double unknownProbability) {}
+    private record Settings(int maxAlternatives, Double minScore) {}
+    private record Request(String text, Object categories, Settings settings) {}
 
     private static final Gson JSON = new Gson();
     private Process child;
@@ -24,10 +33,34 @@ public final class Classifier implements AutoCloseable {
 
     /** Returns an offered category, or null when the model abstains. */
     public synchronized String classify(String text, String... categories) throws IOException {
+        var reply = request(text, categories, null);
+        return reply.get("category").isJsonNull() ? null : reply.get("category").getAsString();
+    }
+
+    public Classification classifyDetailed(String text, List<Category> categories) throws IOException {
+        return classifyDetailed(text, categories, null);
+    }
+
+    public Classification classifyDetailed(String text, List<Category> categories, Double minScore) throws IOException {
+        var reply = request(text, categories, new Settings(categories.size(), minScore));
+        var probabilities = new LinkedHashMap<String, Double>();
+        for (var entry : reply.getAsJsonArray("alternatives")) {
+            var item = entry.getAsJsonObject();
+            probabilities.put(item.get("category").getAsString(), item.get("score").getAsDouble());
+        }
+        String category = reply.get("category").isJsonNull() ? null : reply.get("category").getAsString();
+        Double score = reply.get("score").isJsonNull() ? null : reply.get("score").getAsDouble();
+        if (category != null) probabilities.put(category, score);
+        double total = probabilities.values().stream().mapToDouble(Double::doubleValue).sum();
+        return new Classification(reply.get("status").getAsString(), category, score,
+                                  Map.copyOf(probabilities), Math.max(0, 1 - total));
+    }
+
+    private synchronized JsonObject request(String text, Object categories, Settings settings) throws IOException {
         if (closed) throw new IllegalStateException("Classifier is closed");
         Objects.requireNonNull(text, "text");
         Objects.requireNonNull(categories, "categories");
-        String request = JSON.toJson(new Request(text, categories));
+        String request = JSON.toJson(new Request(text, categories, settings));
         String errorMessage;
         try {
             if (child == null) start();
@@ -38,11 +71,10 @@ public final class Classifier implements AutoCloseable {
             if (line == null) throw new IOException("Classify exited without returning a result");
             JsonObject reply = JsonParser.parseString(line).getAsJsonObject();
             if (!reply.has("error")) {
-                return switch (reply.get("status").getAsString()) {
-                    case "matched" -> reply.get("category").getAsString();
-                    case "unknown" -> null;
-                    default -> throw new IOException("Unexpected Classify response");
-                };
+                String status = reply.get("status").getAsString();
+                if (("matched".equals(status) && reply.get("category").isJsonPrimitive())
+                    || ("unknown".equals(status) && reply.get("category").isJsonNull())) return reply;
+                throw new IOException("Unexpected Classify response");
             }
             errorMessage = reply.getAsJsonObject("error").get("message").getAsString();
         } catch (IOException | RuntimeException e) {

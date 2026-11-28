@@ -1,30 +1,64 @@
-# Speed up startup with the local API service
+# Speed up startup between runs
 
-With a 0.3.0 binding, set `NATIVELANG_CLASSIFY_SERVICE=1` and use the usual classification call. The first call starts the service, downloads the model if needed, and waits for it to load. Later processes under the same user account reuse that model. The service releases it after 15 minutes with no requests.
+If you run a script repeatedly, Classify can keep the model in memory after the script exits. Set the following variable in the terminal you use to launch your app.
 
-For the 0.2.x bindings, use the [standalone HTTP server](../self-hosting/README.md).
-
-## Start, stop or check the service
-
-The first service-enabled call installs the control executable in the `.nativelang/classify/bin` directory in your home folder. Run these commands from that folder (use `.\classify.exe` in PowerShell), or add it to your PATH to use `classify` anywhere.
+**macOS or Linux**
 
 ```sh
-./classify service start
-./classify service status
-./classify service stop
-./classify service logs
+export NATIVELANG_CLASSIFY_SERVICE=1
 ```
 
-Stopping releases the model. A later service-enabled call starts it again. Unset `NATIVELANG_CLASSIFY_SERVICE` to use a worker in the calling application.
+<details>
+<summary>Windows</summary>
 
-## Port and discovery
+Open PowerShell and run this command.
 
-The service listens on a loopback port assigned by the OS. Set `NATIVELANG_CLASSIFY_PORT` to request a specific port, for example `9090`. Stop an existing service before changing its port. If your chosen port is busy, unset the variable to let the OS choose.
+```powershell
+$env:NATIVELANG_CLASSIFY_SERVICE = '1'
+```
 
-The service writes its address, PID, process start time and TLS certificate fingerprint to `~/.nativelang/classify/service/endpoint.json`. Each client verifies the certificate before sending credentials or text. Concurrent callers coordinate startup. Recovery uses the OS manager's registration to identify the Classify process.
+</details>
 
-## Lifecycle and diagnostics
+Run your usual classification code. The first call starts the background service and loads the model. Other apps running under your account with this setting reuse it. After 15 minutes without a request, Classify frees the memory. The next call loads the model again.
 
-macOS runs a user LaunchAgent, Linux uses a systemd user service, and Windows uses an on-demand task under the signed-in user. Where the OS disallows a background job, the binding can run inference in its own process. The service log records the reason.
+## Check or stop the service
 
-`status` reports download progress, readiness, PID and address. While running, it includes model load time, request and error counts, and total inference time in milliseconds. Counters reset on restart. `logs` shows lifecycle events and hardware selection. Diagnostics stay on the machine and omit request text and category labels.
+After your first call, use `status` to see whether the model is ready and how many requests it has handled. Use `logs` if startup fails, `stop` to free memory now, or `start` to load the model before running your app.
+
+**macOS or Linux**
+
+```sh
+~/.nativelang/classify/bin/classify service status
+```
+
+<details>
+<summary>Windows</summary>
+
+```powershell
+& "$env:USERPROFILE\.nativelang\classify\bin\classify.exe" service status
+```
+
+</details>
+
+Replace `status` with the command you need. Stopping the service keeps the downloaded model on disk.
+
+## Choose a port (optional)
+
+Classify finds a free port on your computer. Apps find the service automatically. If you need a fixed port, stop the running service and set `NATIVELANG_CLASSIFY_PORT` before your next call.
+
+**macOS or Linux**
+
+```sh
+export NATIVELANG_CLASSIFY_PORT=9090
+```
+
+<details>
+<summary>Windows</summary>
+
+```powershell
+$env:NATIVELANG_CLASSIFY_PORT = '9090'
+```
+
+</details>
+
+If another program is using that port, remove the port setting and let Classify choose a free one.

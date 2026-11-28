@@ -1,4 +1,4 @@
-# Classify a movie review in JavaScript
+# Classify a movie review in JavaScript or TypeScript
 
 ```sh
 npm install @nativelang/classify
@@ -7,7 +7,12 @@ npm install @nativelang/classify
 ```javascript
 import { classify } from "@nativelang/classify";
 
-console.log(await classify("This is a terrible movie", ["positive", "negative", "neutral"])); // negative
+const categories = ["positive", "negative", "neutral"];
+const category = await classify("This is a terrible movie", categories);
+// returns "negative"
+console.log(category);
 ```
 
-[Speed up startup with the local API service](../../docs/service.md).
+To see how each category scored, run the full example. It gives each category a description and two sample reviews. [JavaScript example](https://github.com/nativelang/classify/blob/main/examples/node/movie.mjs) · [TypeScript example](https://github.com/nativelang/classify/blob/main/examples/node/movie.mts)
+
+[Speed up startup between runs](../../docs/service.md).

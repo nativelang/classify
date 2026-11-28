@@ -70,13 +70,30 @@ async function infer(request) {
     error.code = response.error.code;
     throw error;
   }
-  return response.category;
+  return response;
+}
+
+function request(payload) {
+  const encoded = JSON.stringify(payload);
+  // The worker replies in order, with one JSON line per request.
+  const result = queue.then(() => infer(encoded));
+  queue = result.catch(() => {});
+  return result;
 }
 
 export async function classify(text, categories) {
-  const request = JSON.stringify({ text, categories });
-  // The worker replies in order, with one JSON line per request.
-  const result = queue.then(() => infer(request));
-  queue = result.catch(() => {});
-  return result;
+  return (await request({text, categories})).category;
+}
+
+export async function classifyDetailed(text, categories, {minScore} = {}) {
+  if (minScore !== undefined && !Number.isFinite(minScore)) {
+    throw new TypeError("minScore must be a finite number");
+  }
+  const settings = {maxAlternatives: categories.length, minScore};
+  const {status, category, score, alternatives} = await request({text, categories, settings});
+  const entries = alternatives.map(item => [item.category, item.score]);
+  if (category !== null) entries.push([category, score]);
+  const probabilities = Object.fromEntries(entries);
+  const total = entries.reduce((sum, [, value]) => sum + value, 0);
+  return {status, category, score, probabilities, unknownProbability: Math.max(0, 1 - total)};
 }

@@ -1,10 +1,12 @@
-# Releases and downloads
+# Manual downloads and checksums
 
-To embed Classify in a C app, follow the [native C setup guide](examples/c/BUILD.md). For HTTP, use the [server installer](self-hosting/README.md). For Docker, see [manual installation](self-hosting/manual.md#docker).
+The language packages and the [HTTP server installer](self-hosting/README.md) download the model automatically. Use this page when downloading files yourself, for example to [build a C app](examples/c/BUILD.md).
 
-## Free downloads
+<a id="free-downloads"></a>
 
-The standalone installer selects Compact on macOS, Linux and Windows. For the model used by each language package, see [platforms and download sizes](docs/platforms.md). For a C app, download one model ZIP and its matching SDK. The language packages and server installer download the files they need automatically.
+## Choose a model
+
+**Compact** is the default model used by the language packages (about 1.6 GB). **Standard** is a larger optional model (about 2.5 GB). For a C app you need the model ZIP and the matching C library for your computer.
 
 | Model ZIP (single file) | Bytes | SHA-256 |
 | --- | ---: | --- |
@@ -13,17 +15,27 @@ The standalone installer selects Compact on macOS, Linux and Windows. For the mo
 
 GitHub also carries the [Compact ZIP](https://github.com/nativelang/classify-artifacts/releases/download/v0.1.0-dm-classify-compact-r3-model/dm-classify-compact-r3.zip) and the [Standard ZIP in two parts](https://github.com/nativelang/classify-artifacts/releases/tag/v0.1.0-dm-classify-standard-r1-model-manual). To [join the two parts](self-hosting/manual.md#join-the-two-parts), use the model release’s index checksum `28c96430f276902fbd88aba50110bc73af6cec3cacc6aa2445baa09e911ecb2f`. Check the completed ZIP against the table.
 
+## Find the C library for your computer
+
+Each manifest lists the library downloads and their SHA-256 checksums. Choose the row for your model and processor.
+
 | Portable C SDK | Supported platforms | Manifest SHA-256 |
 | --- | --- | --- |
 | [Compact manifest](https://github.com/nativelang/classify-artifacts/releases/download/v0.1.1-dm-classify-compact-r3/manifest.json) | Apple Silicon with macOS 15+, or Linux ARM64 or x64 | `68f080308b42e6df3587b98a22340b12c0419ffef7417decb33edf91a1134ac6` |
 | [Compact desktop manifest](https://github.com/nativelang/classify-artifacts/releases/download/v0.1.0-dm-classify-compact-r3-desktop/manifest.json) | Intel Macs with macOS 15+, or Windows ARM64 or x64 | `57a2cc107c059f7809b4497e5c40fbf9f5a6be76ad4402c268043a9de5fc08ee` |
 | [Standard manifest](https://github.com/nativelang/classify-artifacts/releases/download/v0.1.0-dm-classify-standard-r1/manifest.json) | macOS 15+, Linux, or Windows on ARM64 or x64 | `256d64d3f8a62fb103ce9ed59eda419fb4284f2ef53281a550ee2d2de5a43d05` |
 
-On Linux, Compact 0.1.1 selects CPU kernels supported by the host. On Apple Silicon, it tries Metal and falls back to the CPU if Metal is unavailable. To run on the Mac CPU, launch your app with `CLASSIFY_DEVICE=cpu`.
+To verify a download, calculate the SHA-256 checksum of `manifest.json` and compare it with the table. Then use the checksum in that manifest to verify the library archive you download.
 
-The native Linux packages require glibc and libstdc++ compatible with Debian 12 (Bookworm). On Windows, install the current [Microsoft Visual C++ v14 Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) for your app’s architecture (x64 or ARM64).
+| Operating system | Command |
+| --- | --- |
+| macOS | `shasum -a 256 manifest.json` |
+| Linux | `sha256sum manifest.json` |
+| Windows (PowerShell) | `Get-FileHash manifest.json -Algorithm SHA256` |
 
-Verify the manifest with `shasum -a 256 manifest.json` on macOS, `sha256sum manifest.json` on Linux, or `Get-FileHash manifest.json -Algorithm SHA256` in PowerShell. Download your runtime from the verified manifest and check the archive against its listed SHA-256.
+## Hardware-specific C libraries
+
+The default library selects supported CPU instructions on Linux and can use the GPU on Apple silicon. To run on the Mac CPU, set `CLASSIFY_DEVICE=cpu` before starting your app.
 
 The separate accelerated SDKs below use the same model ZIPs. Their Metal builds require Apple Silicon, a compatible GPU and macOS 26 or later. Their Linux x86-64-v3 builds require a CPU and OS with x86-64-v3 support. Each index includes the SDK URL and checksum.
 
@@ -43,7 +55,3 @@ Download the SDK and model for your platform, then [build and run the C example]
 ## Licenses
 
 The public code and guides use the [MIT License](LICENSE). See each model or binary download for its terms and third-party notices.
-
-## Coming soon
-
-A hosted service and a more powerful model with an enterprise license are planned.

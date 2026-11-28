@@ -1,12 +1,14 @@
 # Classify a movie review in C
 
-[Download the SDK and model for your platform](BUILD.md#download-the-sdk-and-model).
+Call Classify with an open model and a JSON request. The [full example](classify.c) opens the model, gives each category two sample reviews, and prints the score for each category.
 
 ```c
 const char *request =
-    "{\"text\":\"This is a terrible movie\",\"categories\":[\"positive\",\"negative\",\"neutral\"]}";
-char *result = classify_infer(model, request, &error);  // JSON contains "category":"negative".
+    "{\"text\":\"This is a terrible movie\","
+    "\"categories\":[\"positive\",\"negative\",\"neutral\"]}";
+char *result = classify_infer(model, request, &error);
+// returns JSON with "category":"negative"
 classify_free(result);
 ```
 
-[Full C example](classify.c) · [Build instructions](BUILD.md)
+[Download the model and build the example](BUILD.md)

@@ -1,6 +1,75 @@
-# Docker and manual installation
+# Run Classify in Docker or from an archive
 
-Use Docker if you want Classify to start whenever Docker starts. Download a native archive if you want to pick a specific model or build. Both include the model and can serve requests offline. For a local server that chooses the download for your computer, use the [server quick start](README.md).
+Use a Docker image to run the HTTP server in a container. Choose a native archive to run the server directly with a model you select. Both include the model and work offline. For a server that downloads the right files automatically, [use the installer](README.md).
+
+## Docker
+
+[Download and verify the image](#choose-and-verify-a-download) for your Docker processor. Use Linux container mode. From the download folder, load the image and start a container. These commands use the default ARM64 image.
+
+```sh
+docker load -i classify-image-0.1.0-dm-classify-compact-r3-linux-arm64.oci.tar
+docker run --rm -d --name classify-server -p 127.0.0.1:8080:8080 classify:0.1.0-dm-classify-compact-r3-linux-arm64
+```
+
+To use port `9090` on your computer, use `-p 127.0.0.1:9090:8080`. Check [the health page on port 9090](http://127.0.0.1:9090/health) and use port `9090` in your app.
+
+For another image, use its filename in the first command and the image name printed by `docker load` in the second. [Try a request](#try-a-request), then stop the server with `docker stop classify-server`.
+
+### Run across restarts
+
+To start Classify whenever Docker starts, use a named container with a restart policy. After loading the ARM64 image, run this command in place of the temporary container command above.
+
+```sh
+docker run -d --name classify-server --restart unless-stopped -p 127.0.0.1:8080:8080 classify:0.1.0-dm-classify-compact-r3-linux-arm64
+```
+
+Configure Docker to start on boot or login. To pause the service, use `docker stop classify-server`. Resume with `docker start classify-server`.
+
+## Native server
+
+<a id="native-macos-or-linux"></a>
+
+[Download and verify the server archive](#choose-and-verify-a-download) for your computer. Put it in an empty folder, open a terminal there and follow the instructions for your operating system.
+
+**Linux ARM64 or x64.** Use Debian 12 or a distribution with compatible glibc and C++ runtime libraries.
+
+```sh
+mkdir classify-server
+tar -xzf classify-server-*-unknown-linux-gnu*.tar.gz -C classify-server
+cd classify-server
+./classify serve --listen 127.0.0.1:8080
+```
+
+**macOS 15 or later.**
+
+```sh
+mkdir classify-server
+tar -xzf classify-server-*-apple-darwin*.tar.gz -C classify-server
+cd classify-server
+./classify serve --listen 127.0.0.1:8080
+```
+
+<details>
+<summary>Windows (PowerShell)</summary>
+
+Install the current [Microsoft Visual C++ v14 Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) for your server architecture. From the folder containing the complete ZIP, run these commands.
+
+```powershell
+mkdir classify-server
+$archive = (Get-Item .\classify-server-*-pc-windows-msvc.zip).FullName
+tar.exe -xf $archive -C classify-server
+if ($LASTEXITCODE -ne 0) { throw 'Extraction failed' }
+cd classify-server
+.\classify.exe serve --listen 127.0.0.1:8080
+```
+
+</details>
+
+Keep the extracted files together and leave the terminal open while serving. Press Ctrl+C to stop.
+
+## Try a request
+
+When [the local health page](http://127.0.0.1:8080/health) shows `ok`, the server accepts `POST /v1/classify`. In a second terminal, [send the movie request](../docs/api/http.md) and look for `negative` in the `category` field.
 
 ## Choose and verify a download
 
@@ -8,7 +77,7 @@ Use Docker if you want Classify to start whenever Docker starts. Download a nati
 
 ### Compact
 
-Compact is the default for the native server installer. Download one file into an empty folder. For Docker, choose the processor used by your Linux containers. For a native server, choose the processor and operating system of the computer that will run it.
+Compact is the default model (about 1.6 GB). Each download below includes the model. Pick a Docker image to run a container or a native server to run the program directly.
 
 | Download | SHA-256 |
 | --- | --- |
@@ -21,20 +90,20 @@ Compact is the default for the native server installer. Download one file into a
 | [Native server · Windows x64](https://github.com/nativelang/classify-artifacts/releases/download/v0.1.0-dm-classify-compact-r3-desktop/classify-server-0.1.0-dm-classify-compact-r3-x86_64-pc-windows-msvc.zip) | `683798bee161c422bd97391bd8ed194f3922314609a703d0f3a048ea94dd99cb` |
 | [Native server · Windows ARM64](https://github.com/nativelang/classify-artifacts/releases/download/v0.1.0-dm-classify-compact-r3-desktop/classify-server-0.1.0-dm-classify-compact-r3-aarch64-pc-windows-msvc.zip) | `b5ef5a9dbccef6f4a69de7bb1248f6f3cb6a1fe6ffb4b20c02b41254b24aa7a5` |
 
-Run `shasum -a 256 FILENAME` on macOS or `sha256sum FILENAME` on Linux, replacing `FILENAME` with the downloaded name. In PowerShell, use `Get-FileHash FILENAME -Algorithm SHA256`. Continue only if the result matches the table.
+Run `shasum -a 256 FILENAME` on macOS or `sha256sum FILENAME` on Linux, replacing `FILENAME` with the downloaded name. On Windows, open PowerShell and use `Get-FileHash FILENAME -Algorithm SHA256`. Continue only if the result matches the table.
 
 <a id="standard-r1"></a>
 
 ### Standard
 
-Choose Standard for the larger model. Native servers are available for macOS, Linux and Windows on x64 and ARM64. Docker images are available for Linux AMD64 and ARM64. Download both parts of the archive you choose.
+Standard is the larger optional model (about 2.5 GB). Its servers and Docker images are split into two downloads. Choose the archive for your computer and download both parts.
 
 For the [Standard servers and Docker images](https://github.com/nativelang/classify-artifacts/releases/tag/v0.1.0-dm-classify-standard-r1-manual), the SHA-256 checksum for `downloads.json` is `01430ddd1a9ba0d319e561c95be4dfbe978b3f27686b6fd5b67acd091e59bf67`. Choose a `classify-server-` archive to run directly or a `classify-image-` archive for Docker. The [accelerated server releases](#optional-accelerated-servers) have their own index checksums.
 
 ### Join the two parts
 
 1. In an empty folder, save `downloads.json` and both parts of your chosen archive **from the same release**. Allow space for the parts, the complete archive and its extracted contents.
-2. Check `downloads.json` with `shasum -a 256 downloads.json` on macOS, `sha256sum downloads.json` on Linux, or `Get-FileHash downloads.json -Algorithm SHA256` in PowerShell. Continue only if the result matches the index checksum listed for that release.
+2. Check `downloads.json` with `shasum -a 256 downloads.json` on macOS, `sha256sum downloads.json` on Linux, or `Get-FileHash downloads.json -Algorithm SHA256` in Windows PowerShell. Continue only if the result matches the index checksum listed for that release.
 3. Open the verified index. In `archives`, find your archive’s `name` and its own `sha256` (the digest for the complete file). Set the first two variables below to those values. The examples join part 1 followed by part 2 and give the output its final name only after the complete file passes verification.
 
 **macOS (Apple Silicon server)**
@@ -71,72 +140,7 @@ Move-Item -LiteralPath "$Archive.partial" -Destination $Archive
 
 </details>
 
-## Docker
-
-Use Docker in Linux container mode. In the download folder, load your verified `.oci.tar` file. This example starts Compact on ARM64.
-
-```sh
-docker load -i classify-image-0.1.0-dm-classify-compact-r3-linux-arm64.oci.tar
-docker run --rm -d --name classify-server -p 127.0.0.1:8080:8080 classify:0.1.0-dm-classify-compact-r3-linux-arm64
-```
-
-To use port `9090` on your computer, use `-p 127.0.0.1:9090:8080`. Check [the health page on port 9090](http://127.0.0.1:9090/health) and use port `9090` in your app.
-
-For AMD64 or Standard, substitute your image filename in the first command and the name printed after `Loaded image:` in the second. [Try a request](#try-a-request), then stop the server with `docker stop classify-server`.
-
-### Run across restarts
-
-To start Classify whenever Docker starts, use a named container with a restart policy. After loading the ARM64 image, run this command in place of the temporary container command above.
-
-```sh
-docker run -d --name classify-server --restart unless-stopped -p 127.0.0.1:8080:8080 classify:0.1.0-dm-classify-compact-r3-linux-arm64
-```
-
-Configure Docker to start on boot or login. To pause the service, use `docker stop classify-server`. Resume with `docker start classify-server`.
-
-## Native server
-
-<a id="native-macos-or-linux"></a>
-
-From the folder containing your verified archive, follow the commands for your computer. Keep just one complete server archive in that folder so the filename pattern selects your download.
-
-**Linux ARM64 or x64.** Use Debian 12 or a distribution with compatible glibc and C++ runtime libraries.
-
-```sh
-mkdir classify-server
-tar -xzf classify-server-*-unknown-linux-gnu*.tar.gz -C classify-server
-cd classify-server
-./classify serve --listen 127.0.0.1:8080
-```
-
-**macOS 15 or later.**
-
-```sh
-mkdir classify-server
-tar -xzf classify-server-*-apple-darwin*.tar.gz -C classify-server
-cd classify-server
-./classify serve --listen 127.0.0.1:8080
-```
-
-<details>
-<summary>Windows (PowerShell)</summary>
-
-Install the current [Microsoft Visual C++ v14 Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) for your server architecture. Download and verify the Compact or Standard server for your processor. From the folder containing the complete ZIP, run the following commands.
-
-```powershell
-mkdir classify-server
-$archive = (Get-Item .\classify-server-*-pc-windows-msvc.zip).FullName
-tar.exe -xf $archive -C classify-server
-if ($LASTEXITCODE -ne 0) { throw 'Extraction failed' }
-cd classify-server
-.\classify.exe serve --listen 127.0.0.1:8080
-```
-
-</details>
-
-Keep the extracted files together and leave the terminal open while serving. Press Ctrl+C to stop.
-
-### Optional accelerated servers
+## Optional accelerated servers
 
 The default Compact server selects Metal on supported Apple Silicon Macs and compatible CPU kernels on Linux. The separate Metal builds below require macOS 26 or later and a compatible Apple GPU. The x86-64-v3 builds require a Linux CPU and OS with x86-64-v3 support.
 
@@ -146,7 +150,3 @@ The default Compact server selects Metal on supported Apple Silicon Macs and com
 | Linux x64 | [x86-64-v3](https://github.com/nativelang/classify-artifacts/releases/tag/v0.1.0-dm-classify-compact-r3-v3) | [x86-64-v3, two parts](https://github.com/nativelang/classify-artifacts/releases/tag/v0.1.0-dm-classify-standard-r1-v3-manual) | `878b71990eafc1b223d29d546a4ddb84f4f3c0864a4a6fb18e6205234bf971e4` |
 
 For Compact, verify `downloads.json` using the [Compact accelerated index checksums](../RELEASES.md#free-downloads), then check the server archive against its entry. For Standard, [join the two parts](#join-the-two-parts) using the index checksum for that server above. Start the extracted server with the same native command.
-
-## Try a request
-
-When [the local health page](http://127.0.0.1:8080/health) shows `ok`, the server accepts `POST /v1/classify`. In a second terminal, [send the movie request](../docs/api/http.md) and look for `negative` in the `category` field.

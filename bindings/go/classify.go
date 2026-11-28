@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -70,6 +71,68 @@ func reset() {
 // Classify returns a matching category, or nil if the model abstains.
 // Calls reuse one local runtime process. A failure is returned as an error.
 func Classify(text string, categories []string) (*string, error) {
+	result, err := infer(map[string]any{"text": text, "categories": categories})
+	if err != nil {
+		return nil, err
+	}
+	return result.Category, nil
+}
+
+// Category describes a label using optional example phrases.
+type Category struct {
+	ID          string   `json:"id"`
+	Description string   `json:"description"`
+	Examples    []string `json:"examples,omitempty"`
+}
+
+// Classification holds the decision and the distribution including no-match.
+type Classification struct {
+	Status             string
+	Category           *string
+	Score              *float64
+	Probabilities      map[string]float64
+	UnknownProbability float64
+}
+
+type response struct {
+	Status       string
+	Category     *string
+	Score        *float64
+	Alternatives []struct {
+		Category string
+		Score    float64
+	}
+	Error *struct{ Message string }
+}
+
+// ClassifyDetailed scores every category. A nil minScore uses the model threshold.
+func ClassifyDetailed(text string, categories []Category, minScore *float64) (*Classification, error) {
+	settings := map[string]any{"maxAlternatives": len(categories)}
+	if minScore != nil {
+		settings["minScore"] = *minScore
+	}
+	result, err := infer(map[string]any{"text": text, "categories": categories, "settings": settings})
+	if err != nil {
+		return nil, err
+	}
+	probabilities := make(map[string]float64, len(categories))
+	total := 0.0
+	for _, item := range result.Alternatives {
+		probabilities[item.Category] = item.Score
+		total += item.Score
+	}
+	if result.Category != nil {
+		if result.Score == nil {
+			return nil, errors.New("missing Classify score")
+		}
+		probabilities[*result.Category] = *result.Score
+		total += *result.Score
+	}
+	return &Classification{Status: result.Status, Category: result.Category, Score: result.Score,
+		Probabilities: probabilities, UnknownProbability: math.Max(0, 1-total)}, nil
+}
+
+func infer(request map[string]any) (*response, error) {
 	mu.Lock()
 	defer mu.Unlock()
 	if current == nil {
@@ -80,15 +143,11 @@ func Classify(text string, categories []string) (*string, error) {
 		current = s
 	}
 
-	if err := current.request.Encode(map[string]any{"text": text, "categories": categories}); err != nil {
+	if err := current.request.Encode(request); err != nil {
 		reset()
 		return nil, fmt.Errorf("write Classify request: %w", err)
 	}
-	var result struct {
-		Status   string
-		Category *string
-		Error    *struct{ Message string }
-	}
+	var result response
 	if err := current.reply.Decode(&result); err != nil {
 		reset()
 		return nil, fmt.Errorf("read Classify response: %w", err)
@@ -97,7 +156,7 @@ func Classify(text string, categories []string) (*string, error) {
 		return nil, errors.New(result.Error.Message)
 	}
 	if result.Status == "matched" && result.Category != nil || result.Status == "unknown" && result.Category == nil {
-		return result.Category, nil
+		return &result, nil
 	}
 	reset()
 	return nil, errors.New("unexpected Classify response")

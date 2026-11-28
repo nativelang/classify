@@ -1,10 +1,16 @@
 using System;
 using System.Diagnostics;
+using System.Collections.Generic;
+using System.Linq;
 using System.IO;
 using System.Text;
 using System.Text.Json;
 
 namespace NativeLang.Classify;
+
+public sealed record Category(string Id, string Description, params string[] Examples);
+public sealed record Classification(string Status, string? Category, double? Score,
+    IReadOnlyDictionary<string, double> Probabilities, double UnknownProbability);
 
 /// <summary>Classifies requests locally. Reuse the instance and dispose it when finished.</summary>
 public sealed class Classifier : IDisposable
@@ -16,12 +22,36 @@ public sealed class Classifier : IDisposable
     /// <summary>Returns an offered category, or null when the model abstains.</summary>
     public string? Classify(string text, params string[] categories)
     {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(categories);
+        return Request(JsonSerializer.Serialize(new {text, categories})).GetProperty("category").GetString();
+    }
+
+    /// <summary>Returns the decision and a score for every supplied category.</summary>
+    public Classification ClassifyDetailed(string text, IReadOnlyList<Category> categories, double? minScore = null)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(categories);
+        var settings = new Dictionary<string, object> { ["maxAlternatives"] = categories.Count };
+        if (minScore.HasValue) settings["minScore"] = minScore.Value;
+        var request = new {text, categories = categories.Select(c => new {
+            id = c.Id, description = c.Description, examples = c.Examples }), settings};
+        var reply = Request(JsonSerializer.Serialize(request));
+        var probabilities = new Dictionary<string, double>();
+        foreach (var item in reply.GetProperty("alternatives").EnumerateArray())
+            probabilities.Add(item.GetProperty("category").GetString()!, item.GetProperty("score").GetDouble());
+        string? category = reply.GetProperty("category").GetString();
+        double? score = category is null ? null : reply.GetProperty("score").GetDouble();
+        if (category is not null) probabilities.Add(category, score!.Value);
+        return new Classification(reply.GetProperty("status").GetString()!, category, score,
+            probabilities, Math.Max(0, 1 - probabilities.Values.Sum()));
+    }
+
+    private JsonElement Request(string request)
+    {
         lock (gate)
         {
             ObjectDisposedException.ThrowIf(closed, this);
-            ArgumentNullException.ThrowIfNull(text);
-            ArgumentNullException.ThrowIfNull(categories);
-            string request = JsonSerializer.Serialize(new { text, categories });
             string? errorMessage;
             try
             {
@@ -31,13 +61,15 @@ public sealed class Classifier : IDisposable
                 var line = child.StandardOutput.ReadLine() ?? throw new IOException("Classify exited without returning a result");
                 using var reply = JsonDocument.Parse(line);
                 if (!reply.RootElement.TryGetProperty("error", out var error))
-                    return reply.RootElement.GetProperty("status").GetString() switch
-                    {
-                        "matched" => reply.RootElement.GetProperty("category").GetString()
-                            ?? throw new IOException("Missing matched category"),
-                        "unknown" => null,
-                        _ => throw new IOException("Unexpected Classify response")
-                    };
+                {
+                    var result = reply.RootElement;
+                    var category = result.GetProperty("category").ValueKind;
+                    var status = result.GetProperty("status").GetString();
+                    if ((status == "matched" && category == JsonValueKind.String) ||
+                        (status == "unknown" && category == JsonValueKind.Null))
+                        return result.Clone();
+                    throw new IOException("Unexpected Classify response");
+                }
                 errorMessage = error.GetProperty("message").GetString();
             }
             catch (Exception failure)

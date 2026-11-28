@@ -6,9 +6,10 @@ import os
 import subprocess
 import threading
 from pathlib import Path
+from dataclasses import dataclass
 from typing import Optional
 
-__all__ = ["classify", "close"]
+__all__ = ["classify", "classify_detailed", "Classification", "close"]
 
 _lock = threading.Lock()
 _worker = None
@@ -79,8 +80,35 @@ atexit.register(close)
 
 def classify(text: str, categories) -> Optional[str]:
     """Return the selected category ID, or None when no category fits."""
+    return _request({"text": text, "categories": categories})["category"]
+
+
+@dataclass(frozen=True)
+class Classification:
+    status: str
+    category: Optional[str]
+    score: Optional[float]
+    probabilities: dict[str, float]
+    unknown_probability: float
+
+
+def classify_detailed(text: str, categories, *, min_score: Optional[float] = None) -> Classification:
+    """Return the decision and a score for every category from one model call."""
+    settings = {"maxAlternatives": len(categories)}
+    if min_score is not None:
+        settings["minScore"] = min_score
+    result = _request({"text": text, "categories": categories, "settings": settings})
+    probabilities = {item["category"]: item["score"] for item in result["alternatives"]}
+    category = result["category"]
+    if category is not None:
+        probabilities[category] = result["score"]
+    return Classification(result["status"], category, result["score"], probabilities,
+                          max(0.0, 1.0 - sum(probabilities.values())))
+
+
+def _request(payload):
     global _worker
-    request = json.dumps({"text": text, "categories": categories}, allow_nan=False)
+    request = json.dumps(payload, allow_nan=False)
     with _lock:
         if _worker is not None and _worker.poll() is not None:
             _stop()
@@ -109,7 +137,7 @@ def classify(text: str, categories) -> Optional[str]:
                 raise ValueError(message)
             raise RuntimeError(message)
         if result.get("status") == "unknown" and result.get("category") is None:
-            return None
+            return result
         if result.get("status") == "matched" and isinstance(result.get("category"), str):
-            return result["category"]
+            return result
     raise RuntimeError("Classify returned an unexpected result.")

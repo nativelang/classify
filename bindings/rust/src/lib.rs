@@ -1,6 +1,7 @@
 //! Classify text locally using the Classify runtime.
 
 use serde_json::{json, Value};
+use std::collections::BTreeMap;
 use std::io::{self, BufRead, BufReader, Write};
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 use std::sync::Mutex;
@@ -68,12 +69,8 @@ impl Session {
         })
     }
 
-    fn request(&mut self, text: &str, categories: &[&str]) -> io::Result<Value> {
-        writeln!(
-            self.input,
-            "{}",
-            json!({"text": text, "categories": categories})
-        )?;
+    fn request(&mut self, payload: &Value) -> io::Result<Value> {
+        writeln!(self.input, "{payload}")?;
         self.input.flush()?;
         let mut line = String::new();
         self.output.read_line(&mut line)?;
@@ -91,13 +88,81 @@ impl Drop for Session {
 /// Returns the matching category, or `None` when the model abstains.
 /// Calls reuse one local runtime process.
 pub fn classify(text: &str, categories: &[&str]) -> io::Result<Option<String>> {
+    let reply = infer(json!({"text":text,"categories":categories}))?;
+    Ok(reply["category"].as_str().map(str::to_owned))
+}
+
+pub struct Category<'a> {
+    pub id: &'a str,
+    pub description: &'a str,
+    pub examples: &'a [&'a str],
+}
+
+#[derive(Debug)]
+pub struct Classification {
+    pub status: String,
+    pub category: Option<String>,
+    pub score: Option<f64>,
+    pub probabilities: BTreeMap<String, f64>,
+    pub unknown_probability: f64,
+}
+
+/// Return the decision and the scores for all supplied categories.
+pub fn classify_detailed(
+    text: &str,
+    categories: &[Category<'_>],
+    min_score: Option<f64>,
+) -> io::Result<Classification> {
+    let mut settings = json!({"maxAlternatives":categories.len()});
+    if let Some(value) = min_score {
+        if !value.is_finite() {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "min_score must be finite",
+            ));
+        }
+        settings["minScore"] = json!(value);
+    }
+    let categories: Vec<_> = categories
+        .iter()
+        .map(|c| {
+            json!({
+                "id":c.id,"description":c.description,"examples":c.examples
+            })
+        })
+        .collect();
+    let reply = infer(json!({"text":text,"categories":categories,"settings":settings}))?;
+    let invalid = || io::Error::new(io::ErrorKind::InvalidData, "missing Classify score");
+    let mut probabilities = BTreeMap::new();
+    for item in reply["alternatives"].as_array().ok_or_else(invalid)? {
+        probabilities.insert(
+            item["category"].as_str().ok_or_else(invalid)?.to_owned(),
+            item["score"].as_f64().ok_or_else(invalid)?,
+        );
+    }
+    let category = reply["category"].as_str().map(str::to_owned);
+    let score = reply["score"].as_f64();
+    if let Some(ref id) = category {
+        probabilities.insert(id.clone(), score.ok_or_else(invalid)?);
+    }
+    let unknown_probability = (1.0 - probabilities.values().sum::<f64>()).max(0.0);
+    Ok(Classification {
+        status: reply["status"].as_str().ok_or_else(invalid)?.to_owned(),
+        category,
+        score,
+        probabilities,
+        unknown_probability,
+    })
+}
+
+fn infer(payload: Value) -> io::Result<Value> {
     let mut guard = SESSION
         .lock()
         .map_err(|_| io::Error::other("Classify session lock failed"))?;
     if guard.is_none() {
         *guard = Some(Session::start()?);
     }
-    let reply = match guard.as_mut().unwrap().request(text, categories) {
+    let reply = match guard.as_mut().unwrap().request(&payload) {
         Ok(value) => value,
         Err(err) => {
             *guard = None;
@@ -108,8 +173,9 @@ pub fn classify(text: &str, categories: &[&str]) -> io::Result<Option<String>> {
         return Err(io::Error::other(message.to_owned()));
     }
     match (reply["status"].as_str(), reply.get("category")) {
-        (Some("matched"), Some(Value::String(label))) => Ok(Some(label.clone())),
-        (Some("unknown"), Some(Value::Null)) => Ok(None),
+        (Some("matched"), Some(Value::String(_))) | (Some("unknown"), Some(Value::Null)) => {
+            Ok(reply)
+        }
         _ => {
             *guard = None;
             Err(io::Error::new(

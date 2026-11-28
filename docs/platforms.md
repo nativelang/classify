@@ -1,19 +1,36 @@
-# Platforms
+# Supported platforms
 
-| OS | Processors | Runtime |
-| --- | --- | --- |
-| macOS 15 or later | Apple Silicon, Intel x64 | Compact selects Metal on supported Apple Silicon GPUs and can fall back to CPU. Intel uses CPU. |
-| Debian 12-compatible Linux | ARM64, x64 | Compact selects compatible CPU instructions at startup, including AVX2 on supported x64 processors. |
-| Windows | ARM64, x64 | Native CPU runtime. If a runtime DLL is missing, install the Microsoft Visual C++ v14 Redistributable for the app’s architecture. |
+Use the same [language package](../README.md#examples) on any of these computers. Classify picks the download for your processor.
 
-Python requires 3.9 or later. JavaScript and TypeScript require Node.js 22.18 or later. The Java package targets Java 21, the C# package targets .NET 10, and the Go module requires Go 1.20 or later.
+| Operating system | Supported processors |
+| --- | --- |
+| macOS 15 or later | Apple silicon and Intel |
+| Linux compatible with Debian 12 | 64-bit Intel or AMD (x64), and ARM64 |
+| Windows | 64-bit Intel or AMD (x64), and ARM64 |
 
-A minimal Linux installation needs compatible glibc and libstdc++, plus `curl`, `tar`, `sha256sum`, and `flock` for the first download.
+The first call downloads about 1.6 GB. Other projects you run under the same user account reuse that download and can work offline.
 
-## Model downloads
+## Language requirements
 
-The standalone installer and the 0.3.0 bindings use Compact (about 1.6 GB). The first call verifies and caches the download under `~/.nativelang/classify/`. Projects under the same account reuse it offline.
+| Language | What you need |
+| --- | --- |
+| Python | Python 3.9 or later |
+| JavaScript or TypeScript | Node.js 22.18 or later |
+| Java | Java 21 or later |
+| C# | .NET 10 |
+| Go | Go 1.20 or later |
+| Rust | Cargo |
 
-Python and Node.js 0.2.3 use Compact on all six targets. Java, C#, Go and Rust 0.2.2 use Standard (about 2.5 GB) on Intel Macs and require the [standalone HTTP server](../self-hosting/README.md) on Windows.
+<details>
+<summary>Linux on a minimal installation</summary>
 
-For individual SDKs, accelerated builds, licenses and checksums, see [releases and downloads](../RELEASES.md).
+The first download uses `curl`, `tar`, `sha256sum` and `flock`. The model needs the C and C++ system libraries (`glibc` and `libstdc++`) provided by Debian 12 or a compatible distribution.
+
+</details>
+
+<details>
+<summary>Windows reports a missing Visual C++ DLL</summary>
+
+Install the [Microsoft Visual C++ Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) for your app’s processor (x64 or ARM64), then run your app again.
+
+</details>

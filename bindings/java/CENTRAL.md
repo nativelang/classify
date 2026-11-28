@@ -1,9 +1,11 @@
-# Prepare the Java release bundle
+# Prepare the Java package for Maven Central
 
-From the Classify checkout, use Python 3.10+, GnuPG, and Eclipse Temurin 21.0.13.1 on `PATH` to build the v0.3.0 JAR. Supply the Gson 2.15.0 JAR and the full fingerprint of the release signing key.
+The [release workflow](../../.agents/skills/nativelang-release/SKILL.md) builds, signs and publishes the Java package. To reproduce the bundle locally, use the same Python, JDK and Gson dependency as the [workflow](../../.github/workflows/publish-packages.yml) and [Java build script](build.sh). You also need GnuPG and a signing key available locally.
+
+From the repository root, pass the path to the Gson JAR, your key’s full fingerprint and a new output filename.
 
 ```sh
 python3 bindings/java/central-bundle.py gson-2.15.0.jar "$SIGNING_FINGERPRINT" classify-central.zip
 ```
 
-The command checks the binary against its pinned digest, then packages it with its POM, sources, Javadoc, detached signatures and checksums. Review the bundle and make the signing public key available to Central before uploading. [Sonatype signing requirements](https://central.sonatype.org/publish/requirements/gpg/) · [Central Portal bundle upload](https://central.sonatype.org/publish/publish-portal-upload/)
+The script checks the compiled JAR against the release checksum. The ZIP includes the JAR, package metadata, source code, Javadoc, signatures and checksums. [Maven Central signing requirements](https://central.sonatype.org/publish/requirements/gpg/)

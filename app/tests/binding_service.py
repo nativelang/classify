@@ -3,7 +3,6 @@ import hashlib
 import json
 import os
 import platform
-import re
 import shutil
 import subprocess
 import sys
@@ -21,9 +20,9 @@ def run(args, cwd, **settings):
     return result.stdout.strip()
 
 def example(key, folder):
-    markdown = (ROOT / f"examples/{key}/README.md").read_text()
-    lang = {"node": "javascript"}.get(key, key)
-    code = re.search(r"```" + lang + r"\n(.*?)\n```", markdown, re.S)[1] + "\n"
+    programs = {"python": "movie.py", "node": "movie.mjs", "go": "main.go",
+                "java": "src/main/java/Movie.java", "csharp": "Program.cs", "rust": "src/main.rs"}
+    code = (ROOT / "examples" / key / programs[key]).read_text()
     if key == "python":
         run([sys.executable, "-m", "venv", "venv"], folder)
         python = folder / ("venv/Scripts/python.exe" if WINDOWS else "venv/bin/python")
@@ -70,7 +69,12 @@ def example(key, folder):
         output = run(["dotnet", "run", "--no-restore"], folder, **settings)
     else:
         raise ValueError(key)
-    assert output.splitlines()[-1] == "negative", (key, output)
+    lines = output.splitlines()
+    assert lines[-5] == "negative", (key, output)
+    scores = dict(line.rsplit(" ", 1) for line in lines[-4:])
+    assert set(scores) == {"positive", "negative", "neutral", "no match"}, (key, scores)
+    assert abs(sum(map(float, scores.values())) - 1) < 1e-8
+    assert float(scores["negative"]) >= 0.5
 
 def main():
     source = Path(sys.argv[1]).resolve()

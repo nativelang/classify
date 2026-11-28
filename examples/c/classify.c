@@ -8,12 +8,27 @@ int main(int argc, char **argv) {
     }
 
     const char *request =
-        "{\"text\":\"This is a terrible movie\",\"categories\":[\"positive\",\"negative\",\"neutral\"]}";
+        "{"
+        "\"text\": \"This is a terrible movie\","
+        "\"categories\": ["
+        "{\"id\": \"positive\","
+        "\"description\": \"The viewer liked the movie.\","
+        "\"examples\": [\"I loved it.\", \"I would watch it again.\"]},"
+        "{\"id\": \"negative\","
+        "\"description\": \"The viewer disliked the movie.\","
+        "\"examples\": [\"I hated it.\", \"What a waste of time.\"]},"
+        "{\"id\": \"neutral\","
+        "\"description\": \"The viewer describes the movie without an opinion.\","
+        "\"examples\": [\"It runs for two hours.\", \"The film is set in Paris.\"]}"
+        "],"
+        "\"settings\": {\"minScore\": 0.5, \"maxAlternatives\": 3}"
+        "}";
     char *error = NULL;
     classify_handle *model = classify_open(argv[1], &error);
     char *result = NULL;
     if (model != NULL) {
-        result = classify_infer(model, request, &error);  // JSON includes "category":"negative" and "source":"local".
+        result = classify_infer(model, request, &error);
+        // returns JSON with "category":"negative"
     }
 
     int failed = result == NULL;
