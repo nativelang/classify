@@ -25,5 +25,5 @@ The language packages download the model on first use (about 1.6 GB). Classify r
 
 ## Use Classify in your app
 
-- [Define categories and read their scores](docs/API.md). See how sample messages help a support app distinguish a late delivery from a missing parcel.
-- **Speed up repeated calls.** Enable the [background service](docs/service.md) to keep the model in memory, so your next script run can classify text without waiting for the model to load again.
+- Guide Classify with examples, compare scores across categories, and set a minimum score for a match. [Explore the API](docs/API.md).
+- Speed up repeated calls with a [background service](docs/service.md) that keeps your model in memory between script runs.
