@@ -21,8 +21,11 @@ classify("This is a terrible movie", categories)
 
 [Python](examples/python/) · [JavaScript / TypeScript](examples/node/) · [Java](examples/java/) · [C#](examples/csharp/) · [Go](examples/go/) · [Rust](examples/rust/)
 
-The first call downloads the model (about 1.6 GB). After that, Classify works offline. Your text stays on your computer.
+The first call downloads the model (about 1.6 GB). After that, Classify works offline. Your text stays on your computer. [Check supported platforms](docs/platforms.md).
 
-[Define categories and read their scores](docs/API.md) · [Supported platforms](docs/platforms.md) · [Speed up startup](docs/service.md)
+## Use Classify in your app
 
-To call Classify over HTTP, [start a local server](self-hosting/README.md). To embed it in a C program, [build the C example](examples/c/).
+- [Define categories and read their scores](docs/API.md). See how sample messages help a support app distinguish a late delivery from a missing parcel.
+- [Try the local API with curl](examples/api/). Start the server, send a review, and see the JSON your app receives.
+- [Embed Classify in C](examples/c/). Run the model inside your own process.
+- [Speed up repeated calls](docs/service.md). Keep the model in memory when a script runs more than once.

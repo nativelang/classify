@@ -1,32 +1,10 @@
-# HTTP API
+# Local API reference
 
-[Start the HTTP server](../../self-hosting/README.md), then send a JSON request to `POST /v1/classify`. The server listens on port 8080 by default.
+`POST /v1/classify` accepts a JSON object with `text`, `categories` and optional `settings`. It returns a JSON classification result. [Start the server and send your first request with curl](../../examples/api/).
 
-**macOS or Linux**
+## Get scores for every category
 
-```sh
-curl http://127.0.0.1:8080/v1/classify \
-  -H 'Content-Type: application/json' \
-  -d '{"text":"This is a terrible movie","categories":["positive","negative","neutral"]}'
-```
-
-<details>
-<summary>Windows</summary>
-
-```powershell
-$body = '{"text":"This is a terrible movie","categories":["positive","negative","neutral"]}'
-Invoke-RestMethod -Uri http://127.0.0.1:8080/v1/classify -Method Post -ContentType application/json -Body $body
-```
-
-</details>
-
-## Example response
-
-```json
-{"status":"matched","category":"negative","score":0.9844168916948893,"source":"self_hosted"}
-```
-
-To try descriptions, two example reviews per category, a minimum score and all category scores, download [sentiment.json](../../examples/http/sentiment.json). From its folder on macOS or Linux, run this command.
+To try descriptions, two example reviews per category, a minimum score and all category scores, download [sentiment.json](../../examples/api/sentiment.json). From its folder on macOS or Linux, run this command.
 
 ```sh
 curl http://127.0.0.1:8080/v1/classify -H 'Content-Type: application/json' -d @sentiment.json

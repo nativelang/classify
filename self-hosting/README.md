@@ -4,31 +4,7 @@ Use this server when your app sends HTTP requests to Classify. If you already ca
 
 ## Install and start
 
-Open a terminal in an empty folder. The installer downloads the model (about 1.6 GB) and puts the server in a folder called `classify-server`.
-
-**macOS or Linux**
-
-```sh
-curl -fLO https://raw.githubusercontent.com/nativelang/classify/df1003c024ff9db2cb203589ed671c142d59f7bb/self-hosting/install.sh && sh install.sh
-./classify-server/start
-```
-
-<details>
-<summary>Windows</summary>
-
-Open PowerShell in an empty folder and run these commands.
-
-```powershell
-curl.exe -fLO https://raw.githubusercontent.com/nativelang/classify/df1003c024ff9db2cb203589ed671c142d59f7bb/self-hosting/install.cmd
-if ($LASTEXITCODE -eq 0) { .\install.cmd }
-.\classify-server\start.cmd
-```
-
-If Windows reports a missing Visual C++ DLL, install the [Microsoft Visual C++ Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) for your processor and start the server again.
-
-</details>
-
-Leave the terminal open. When the [health page](http://127.0.0.1:8080/health) shows `ok`, [send a classification request](../docs/api/http.md) from a second terminal. Press Ctrl+C in the server terminal to stop it.
+[Start the server, send a request with curl, and stop it](../examples/api/). The example includes Windows instructions.
 
 ## Use a different port
 
