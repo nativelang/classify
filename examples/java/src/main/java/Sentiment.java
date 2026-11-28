@@ -2,7 +2,7 @@ import io.nativelang.classify.Classifier;
 import io.nativelang.classify.Classifier.Category;
 import java.util.List;
 
-public class Movie {
+public class Sentiment {
     public static void main(String[] args) throws Exception {
         var categories = List.of(
             new Category("positive", "The viewer liked the movie.",
@@ -16,7 +16,7 @@ public class Movie {
         try (var model = new Classifier()) {
             var result = model.classifyDetailed(text, categories, 0.5);
             System.out.println(result.category() == null ? "no match" : result.category());
-            // returns "negative" for this review
+            // returns "negative"
             result.probabilities().forEach((id, score) -> System.out.println(id + " " + score));
             System.out.println("no match " + result.unknownProbability());
         }

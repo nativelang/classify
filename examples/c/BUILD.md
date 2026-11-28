@@ -29,9 +29,9 @@ Use a C compiler and glibc and libstdc++ compatible with Debian 12 (Bookworm). O
 mkdir sdk
 tar -xzf classify-runtime-0.1.1-*-unknown-linux-gnu.tar.gz -C sdk
 unzip -q dm-classify-compact-r3.zip -d model
-cc -std=c11 -Isdk/include examples/c/classify.c -Lsdk/lib -lclassify_core \
-  '-Wl,-rpath,$ORIGIN/sdk/lib' -o classify-example
-./classify-example model/profile.json
+cc -std=c11 -Isdk/include examples/c/sentiment.c -Lsdk/lib -lclassify_core \
+  '-Wl,-rpath,$ORIGIN/sdk/lib' -o sentiment-example
+./sentiment-example model/profile.json
 ```
 
 Keep the single quotes around the linker flag so Linux looks for the library relative to the executable.
@@ -44,9 +44,9 @@ Install the Xcode Command Line Tools if you need a C compiler (`xcode-select --i
 mkdir sdk
 tar -xzf classify-runtime-*-apple-darwin.tar.gz -C sdk
 unzip -q dm-classify-compact-r3.zip -d model
-cc -std=c11 -Isdk/include examples/c/classify.c -Lsdk/lib -lclassify_core \
-  -Wl,-rpath,@executable_path/sdk/lib -o classify-example
-./classify-example model/profile.json
+cc -std=c11 -Isdk/include examples/c/sentiment.c -Lsdk/lib -lclassify_core \
+  -Wl,-rpath,@executable_path/sdk/lib -o sentiment-example
+./sentiment-example model/profile.json
 ```
 
 <details>
@@ -59,9 +59,9 @@ $sdkZip = (Get-Item .\classify-runtime-0.1.0-*-pc-windows-msvc.zip).FullName
 Expand-Archive -LiteralPath $sdkZip -DestinationPath sdk
 mkdir model
 tar.exe -xf dm-classify-compact-r3.zip -C model
-cl /nologo /std:c11 /TC /Isdk\include examples\c\classify.c sdk\lib\classify_core.lib /Fe:classify-example.exe
+cl /nologo /std:c11 /TC /Isdk\include examples\c\sentiment.c sdk\lib\classify_core.lib /Fe:sentiment-example.exe
 Copy-Item sdk\bin\classify_core.dll .
-.\classify-example.exe model\profile.json
+.\sentiment-example.exe model\profile.json
 ```
 
 Keep the DLL next to the executable so Windows can load it when the program starts.

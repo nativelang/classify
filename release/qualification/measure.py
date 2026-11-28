@@ -19,8 +19,8 @@ from build import LANGUAGES, client
 from models import platform_key, stage
 
 EVAL = Path(__file__).with_name("eval.json")
-MOVIE = ("This is a terrible movie", ["positive", "negative", "neutral"])
-WARM = [MOVIE, ("This is an excellent film.", MOVIE[1]),
+SENTIMENT = ("This is a terrible movie", ["positive", "negative", "neutral"])
+WARM = [SENTIMENT, ("This is an excellent film.", SENTIMENT[1]),
         ("My invoice has the wrong amount.", ["billing", "delivery", "account"]),
         ("Please ship my order tomorrow.", ["billing", "delivery", "account"])] * 3
 
@@ -104,7 +104,7 @@ def measure(language, command, env, log, evaluation):
                 raise ValueError(f"Unexpected category {label!r}")
             return label, duration
 
-        first, latency = classify(*MOVIE)
+        first, latency = classify(*SENTIMENT)
         if first != "negative":
             raise ValueError(f"Expected negative on first call, received {first!r}")
         if evaluation:
@@ -121,11 +121,11 @@ def measure(language, command, env, log, evaluation):
         observed = [classify(text, cats) for text, cats in WARM]
         labels = [label for label, _ in observed]
         samples = [elapsed for _, elapsed in observed]
-        reversed_movie = classify(MOVIE[0], list(reversed(MOVIE[1])))[0]
-        if reversed_movie != first:
-            raise ValueError("Reordering the movie categories changed the answer")
+        reversed_sentiment = classify(SENTIMENT[0], list(reversed(SENTIMENT[1])))[0]
+        if reversed_sentiment != first:
+            raise ValueError("Reordering the sentiment categories changed the answer")
         functional = {
-            "reversed_categories": reversed_movie,
+            "reversed_categories": reversed_sentiment,
             "single_category": classify("My parcel has not arrived.", ["delivery"])[0],
             "full_menu": classify("Could you refund this charge?",
                                   ["refund", "delivery", "exchange", "technical support", "sales", "warranty",

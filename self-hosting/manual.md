@@ -69,7 +69,7 @@ Keep the extracted files together and leave the terminal open while serving. Pre
 
 ## Try a request
 
-When [the local health page](http://127.0.0.1:8080/health) shows `ok`, the server accepts `POST /v1/classify`. In a second terminal, [send the movie request](../docs/api/http.md) and look for `negative` in the `category` field.
+When [the local health page](http://127.0.0.1:8080/health) shows `ok`, the server accepts `POST /v1/classify`. In a second terminal, [send the sentiment request](../docs/api/http.md) and look for `negative` in the `category` field.
 
 ## Choose and verify a download
 

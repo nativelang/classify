@@ -20,8 +20,8 @@ def run(args, cwd, **settings):
     return result.stdout.strip()
 
 def example(key, folder):
-    programs = {"python": "movie.py", "node": "movie.mjs", "go": "main.go",
-                "java": "src/main/java/Movie.java", "csharp": "Program.cs", "rust": "src/main.rs"}
+    programs = {"python": "sentiment.py", "node": "sentiment.mjs", "go": "main.go",
+                "java": "src/main/java/Sentiment.java", "csharp": "Program.cs", "rust": "src/main.rs"}
     code = (ROOT / "examples" / key / programs[key]).read_text()
     if key == "python":
         run([sys.executable, "-m", "venv", "venv"], folder)
@@ -32,16 +32,16 @@ def example(key, folder):
         npm = shutil.which("npm.cmd" if WINDOWS else "npm")
         run([npm, "pack", "--pack-destination", folder], ROOT / "bindings/node")
         run([npm, "install", next(folder.glob("*.tgz"))], folder)
-        (folder / "movie.mjs").write_text(code)
-        output = run(["node", "movie.mjs"], folder)
+        (folder / "sentiment.mjs").write_text(code)
+        output = run(["node", "sentiment.mjs"], folder)
     elif key == "go":
-        run(["go", "mod", "init", "movie"], folder)
+        run(["go", "mod", "init", "sentiment"], folder)
         run(["go", "mod", "edit", "-replace", f"github.com/nativelang/classify/bindings/go={(ROOT/'bindings/go').as_posix()}"], folder)
         run(["go", "get", "github.com/nativelang/classify/bindings/go"], folder)
         (folder / "main.go").write_text(code)
         output = run(["go", "run", "."], folder)
     elif key == "rust":
-        run(["cargo", "init", "--bin", "--name", "movie", "--vcs", "none"], folder)
+        run(["cargo", "init", "--bin", "--name", "sentiment", "--vcs", "none"], folder)
         run(["cargo", "add", "--path", ROOT / "bindings/rust"], folder)
         (folder / "src/main.rs").write_text(code)
         output = run(["cargo", "run", "--quiet"], folder)
@@ -56,10 +56,10 @@ def example(key, folder):
                 break
         assert hashlib.sha256(gson.read_bytes()).hexdigest() == "96d3dd843dc2911de01cdabcd50064cb9e860353102a0a78c96fd833d396fc7d"
         run([os.environ.get("CLASSIFY_TEST_BASH", "bash"), (ROOT / "bindings/java/build.sh").as_posix(), "gson.jar", "pkg"], folder)
-        (folder / "Movie.java").write_text(code)
+        (folder / "Sentiment.java").write_text(code)
         cp = os.pathsep.join([str(next((folder / "pkg").glob("*.jar"))), str(gson), "."])
-        run(["javac", "-cp", cp, "Movie.java"], folder)
-        output = run(["java", "-cp", cp, "Movie"], folder)
+        run(["javac", "-cp", cp, "Sentiment.java"], folder)
+        output = run(["java", "-cp", cp, "Sentiment"], folder)
     elif key == "csharp":
         settings = {"NUGET_PACKAGES": str(folder / "cache")}
         run(["dotnet", "pack", ROOT / "bindings/csharp/NativeLang.Classify.csproj", "-o", "pkg"], folder, **settings)

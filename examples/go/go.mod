@@ -1,4 +1,4 @@
-module example.com/movie
+module example.com/sentiment
 
 go 1.20
 

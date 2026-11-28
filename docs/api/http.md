@@ -26,10 +26,10 @@ Invoke-RestMethod -Uri http://127.0.0.1:8080/v1/classify -Method Post -ContentTy
 {"status":"matched","category":"negative","score":0.9844168916948893,"source":"self_hosted"}
 ```
 
-To try descriptions, two example reviews per category, a minimum score and all category scores, download [movie.json](../../examples/http/movie.json). From its folder on macOS or Linux, run this command.
+To try descriptions, two example reviews per category, a minimum score and all category scores, download [sentiment.json](../../examples/http/sentiment.json). From its folder on macOS or Linux, run this command.
 
 ```sh
-curl http://127.0.0.1:8080/v1/classify -H 'Content-Type: application/json' -d @movie.json
+curl http://127.0.0.1:8080/v1/classify -H 'Content-Type: application/json' -d @sentiment.json
 ```
 
 <details>
@@ -37,7 +37,7 @@ curl http://127.0.0.1:8080/v1/classify -H 'Content-Type: application/json' -d @m
 
 ```powershell
 Invoke-RestMethod -Uri http://127.0.0.1:8080/v1/classify -Method Post `
-  -ContentType application/json -InFile movie.json
+  -ContentType application/json -InFile sentiment.json
 ```
 
 </details>

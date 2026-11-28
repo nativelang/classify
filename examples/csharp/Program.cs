@@ -14,7 +14,7 @@ using var model = new Classifier();
 var result = model.ClassifyDetailed(text, categories, minScore: 0.5);
 
 Console.WriteLine(result.Category ?? "no match");
-// returns "negative" for this review
+// returns "negative"
 foreach (var (id, score) in result.Probabilities)
     Console.WriteLine($"{id} {score}");
 Console.WriteLine($"no match {result.UnknownProbability}");

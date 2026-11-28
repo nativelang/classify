@@ -34,7 +34,7 @@ jobs:
         with:
           python-version: '3.13'
           architecture: ${{ matrix.arch }}
-      - name: Install packages and run both movie examples
+      - name: Install packages and run both sentiment examples
         shell: bash
         run: |
           set -eu

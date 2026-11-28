@@ -1,4 +1,4 @@
-# Classify a movie review in Go
+# Sentiment analysis in Go
 
 ```sh
 go get github.com/nativelang/classify/bindings/go

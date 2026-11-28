@@ -22,7 +22,7 @@ fn main() -> std::io::Result<()> {
     let result = classify_detailed(text, &categories, Some(0.5))?;
 
     println!("{}", result.category.as_deref().unwrap_or("no match"));
-    // returns "negative" for this review
+    // returns "negative"
     for (id, score) in &result.probabilities {
         println!("{id} {score}");
     }

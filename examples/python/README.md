@@ -1,4 +1,4 @@
-# Classify a movie review in Python
+# Sentiment analysis in Python
 
 ```sh
 pip install nativelang-classify
@@ -13,6 +13,6 @@ category = classify("This is a terrible movie", categories)
 print(category)
 ```
 
-To see how each category scored, run the full example. It gives each category a description and two sample reviews. [Full example](movie.py)
+To see how each category scored, run the full example. It gives each category a description and two sample reviews. [Full example](sentiment.py)
 
 [Speed up startup between runs](../../docs/service.md).

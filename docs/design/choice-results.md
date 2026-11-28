@@ -1,6 +1,6 @@
 # Decision-model interoperability
 
-The [detailed classification call](../API.md#get-a-score-for-every-category) returns one decision and scores for every category. This note describes how those values relate to a decision-model choice.
+The [detailed classification call](../API.md#get-a-score-for-every-category) returns one decision and scores for every category.
 
 ## Detailed result
 
@@ -22,7 +22,7 @@ For example, a JavaScript result can contain these values (illustrative).
 - `unknownProbability` is the model’s own score for none of the above. It lives outside the map so callers can use any valid category ID, even `"unknown"`.
 - All values are finite and between 0 and 1. The unrounded category probabilities plus `unknownProbability` sum to 1 within floating-point rounding. All scores come from one inference pass.
 - On a match, `score` equals `probabilities[category]`. If the caller raises `minScore` to 0.95 in the example above, `status` becomes `unknown` and both `category` and `score` become `null`. The two category probabilities and `unknownProbability` stay exactly the same.
-- Ties and a winning no-match option use the existing decision rules. `maxAlternatives` can still limit the ranked suggestions independently of the full probability map. Existing HTTP and C requests keep their response shape by default. Invalid input uses the existing error path.
+- Ties and a winning no-match option follow the [same decision rules as the simple call](../API.md#control-when-classify-returns-a-match).
 
 ## Interoperability with decision models
 

@@ -1,6 +1,6 @@
-# Classify a movie review in C
+# Sentiment analysis in C
 
-Call Classify with an open model and a JSON request. The [full example](classify.c) opens the model, gives each category two sample reviews, and prints the score for each category.
+Call Classify with an open model and a JSON request. The [full example](sentiment.c) opens the model, gives each category two sample reviews, and prints the score for each category.
 
 ```c
 const char *request =

@@ -1,4 +1,4 @@
-# Classify a movie review in Rust
+# Sentiment analysis in Rust
 
 ```sh
 cargo add nativelang-classify

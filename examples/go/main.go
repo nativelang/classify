@@ -25,7 +25,7 @@ func main() {
 
 	if result.Category != nil {
 		fmt.Println(*result.Category)
-		// returns "negative" for this review
+		// returns "negative"
 	} else {
 		fmt.Println("no match")
 	}

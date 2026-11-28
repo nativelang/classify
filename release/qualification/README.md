@@ -22,8 +22,8 @@ Open the run summary for the fastest measured runner and language and the two mo
 
 - **Download and setup** measures fetching, verifying and extracting the SDK and model archive once in that job.
 - **Native load** measures elapsed time from starting a fresh native worker to receiving its first readiness response with the model loaded.
-- **First call** measures the first movie request through the client, including starting its worker, opening the model and producing the answer. Dependency installation and client compilation finish before timing begins. The OS file cache may already be warm.
-- **Warm performance** measures 12 sequential calls across four fixed requests in the same client process. Each records wall-clock round-trip latency. The CSV includes median, p95 and calls per second. Each client must return `negative` for the first movie review, and preserve it when the categories are reversed. The suite also tests one category, the 16-category limit, and an out-of-domain request. All eight clients must agree on the results for that model and host.
+- **First call** measures the first sentiment request through the client, including starting its worker, opening the model and producing the answer. Dependency installation and client compilation finish before timing begins. The OS file cache may already be warm.
+- **Warm performance** measures 12 sequential calls across four fixed requests in the same client process. Each records wall-clock round-trip latency. The CSV includes median, p95 and calls per second. Each client must return `negative` for the first sentiment example, and preserve it when the categories are reversed. The suite also tests one category, the 16-category limit, and an out-of-domain request. All eight clients must agree on the results for that model and host.
 
 The selector requires the entire matrix to pass. For each runner/language pair it adds the mean warm latency on Compact to the mean on Standard. The lowest total wins because the evaluation sends the same number of requests to each model. Both evaluations run sequentially on one fresh instance of that runner type using the winning language.
 

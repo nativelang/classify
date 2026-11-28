@@ -1,4 +1,4 @@
-# Classify a movie review in C#
+# Sentiment analysis in C#
 
 ```sh
 dotnet add package NativeLang.Classify

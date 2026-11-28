@@ -21,7 +21,7 @@ text = "This is a terrible movie"
 result = classify_detailed(text, categories, min_score=0.5)
 
 print(result.category or "no match")
-# returns "negative" for this review
+# returns "negative"
 for name, score in result.probabilities.items():
     print(name, score)
 print("no match", result.unknown_probability)

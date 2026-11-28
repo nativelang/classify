@@ -1,4 +1,4 @@
-# Classify a movie review in JavaScript or TypeScript
+# Sentiment analysis in JavaScript or TypeScript
 
 ```sh
 npm install @nativelang/classify
@@ -13,6 +13,6 @@ const category = await classify("This is a terrible movie", categories);
 console.log(category);
 ```
 
-To see how each category scored, run the full example. It gives each category a description and two sample reviews. [JavaScript example](https://github.com/nativelang/classify/blob/main/examples/node/movie.mjs) · [TypeScript example](https://github.com/nativelang/classify/blob/main/examples/node/movie.mts)
+To see how each category scored, run the full example. It gives each category a description and two sample reviews. [JavaScript example](https://github.com/nativelang/classify/blob/main/examples/node/sentiment.mjs) · [TypeScript example](https://github.com/nativelang/classify/blob/main/examples/node/sentiment.mts)
 
 [Speed up startup between runs](../../docs/service.md).
