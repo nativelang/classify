@@ -21,10 +21,9 @@ classify("This is a terrible movie", categories)
 
 [Python](examples/python/) · [JavaScript / TypeScript](examples/node/) · [Java](examples/java/) · [C](examples/c/) · [C#](examples/csharp/) · [Go](examples/go/) · [Rust](examples/rust/)
 
-The language packages download the model on first use (about 1.6 GB). After that, Classify works offline. Your text stays on your computer. [Check supported platforms](docs/platforms.md).
+The language packages download the model on first use (about 1.6 GB). Classify runs locally, so your text stays on your computer. [Check supported platforms](docs/platforms.md).
 
 ## Use Classify in your app
 
 - [Define categories and read their scores](docs/API.md). See how sample messages help a support app distinguish a late delivery from a missing parcel.
-- [Try the local API with curl](examples/api/). Start the server, send a review, and see the JSON your app receives.
-- [Speed up repeated calls](docs/service.md). Keep the model in memory when a script runs more than once.
+- **Speed up repeated calls.** Enable the [background service](docs/service.md) to keep the model in memory, so your next script run can classify text without waiting for the model to load again.
