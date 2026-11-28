@@ -28,7 +28,7 @@ If Windows reports a missing Visual C++ DLL, install the [Microsoft Visual C++ R
 
 </details>
 
-Leave this terminal open. When the [health page](http://127.0.0.1:8080/health) shows `ok`, the server is ready.
+Leave this terminal open. When the [health page](http://127.0.0.1:8080/health) shows `ok`, the server is ready. If port 8080 is busy, add `--port 9090` to the start command and use port 9090 in the URLs below and in the health check.
 
 ## 2. Send a review
 
