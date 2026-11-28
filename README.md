@@ -5,7 +5,7 @@
   </picture>
 </h1>
 
-Give Classify some text and the categories your app uses. It returns the category that fits, or no match.
+Classify helps your code act on text. You define the categories, and Classify picks the one that fits.
 
 ```python
 from nativelang_classify import classify
