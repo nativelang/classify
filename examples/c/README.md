@@ -1,14 +1,11 @@
 # Sentiment analysis in C
 
-Call Classify with an open model and a JSON request. The [full example](sentiment.c) opens the model, gives each category two sample reviews, and prints the score for each category.
+With the model open, pass the review and an array of category names to `classify_label`.
 
 ```c
-const char *request =
-    "{\"text\":\"This is a terrible movie\","
-    "\"categories\":[\"positive\",\"negative\",\"neutral\"]}";
-char *result = classify_infer(model, request, &error);
-// returns JSON with "category":"negative"
-classify_free(result);
+const char *categories[] = {"positive", "negative", "neutral"};
+const char *label = classify_label(model, "This is a terrible movie", categories, 3, &error);
+// returns "negative"
 ```
 
-[Download the model and build the example](BUILD.md)
+The label points to the matching string in your array. [Build the full example](BUILD.md) to give each category two sample reviews and print a score for each one. [C source](sentiment.c)

@@ -17,27 +17,19 @@ GitHub also carries the [Compact ZIP](https://github.com/nativelang/classify-art
 
 ## Find the C library for your computer
 
-Each manifest lists the library downloads and their SHA-256 checksums. Choose the row for your model and processor.
-
-| Portable C SDK | Supported platforms | Manifest SHA-256 |
-| --- | --- | --- |
-| [Compact manifest](https://github.com/nativelang/classify-artifacts/releases/download/v0.1.1-dm-classify-compact-r3/manifest.json) | Apple Silicon with macOS 15+, or Linux ARM64 or x64 | `68f080308b42e6df3587b98a22340b12c0419ffef7417decb33edf91a1134ac6` |
-| [Compact desktop manifest](https://github.com/nativelang/classify-artifacts/releases/download/v0.1.0-dm-classify-compact-r3-desktop/manifest.json) | Intel Macs with macOS 15+, or Windows ARM64 or x64 | `57a2cc107c059f7809b4497e5c40fbf9f5a6be76ad4402c268043a9de5fc08ee` |
-| [Standard manifest](https://github.com/nativelang/classify-artifacts/releases/download/v0.1.0-dm-classify-standard-r1/manifest.json) | macOS 15+, Linux, or Windows on ARM64 or x64 | `256d64d3f8a62fb103ce9ed59eda419fb4284f2ef53281a550ee2d2de5a43d05` |
-
-To verify a download, calculate the SHA-256 checksum of `manifest.json` and compare it with the table. Then use the checksum in that manifest to verify the library archive you download.
+The [C SDK downloads](examples/c/BUILD.md) include the typed C header and the library for your processor. Download [SHA256SUMS](https://github.com/nativelang/classify-artifacts/releases/download/c-sdk-v0.2.0/SHA256SUMS) and compare the entry for your SDK with its local checksum.
 
 | Operating system | Command |
 | --- | --- |
-| macOS | `shasum -a 256 manifest.json` |
-| Linux | `sha256sum manifest.json` |
-| Windows (PowerShell) | `Get-FileHash manifest.json -Algorithm SHA256` |
+| macOS | `shasum -a 256 classify-c-sdk-*.tar.gz` |
+| Linux | `sha256sum classify-c-sdk-*.tar.gz` |
+| Windows (PowerShell) | `Get-FileHash classify-c-sdk-*.zip -Algorithm SHA256` |
 
 ## Hardware-specific C libraries
 
 The default library selects supported CPU instructions on Linux and can use the GPU on Apple silicon. To run on the Mac CPU, set `CLASSIFY_DEVICE=cpu` before starting your app.
 
-The separate accelerated SDKs below use the same model ZIPs. Their Metal builds require Apple Silicon, a compatible GPU and macOS 26 or later. Their Linux x86-64-v3 builds require a CPU and OS with x86-64-v3 support. Each index includes the SDK URL and checksum.
+The separate accelerated SDKs below expose the JSON function `classify_infer` and use the same model ZIPs. Their Metal builds require Apple Silicon, a compatible GPU and macOS 26 or later. Their Linux x86-64-v3 builds require a CPU and OS with x86-64-v3 support. Each index includes the SDK URL and checksum.
 
 | Accelerated SDK | Index SHA-256 |
 | --- | --- |

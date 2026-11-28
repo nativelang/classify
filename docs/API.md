@@ -72,9 +72,9 @@ result.unknown_probability
 
 All six packages return the decision (`status`, `category`, `score`), a map of every category ID to its probability, and the remaining probability for no match. The map is available even when `status` is `unknown`. The selected category’s score is empty in that case. Look up scores by ID.
 
-With HTTP or C, set `settings.maxAlternatives` to the **number of categories you sent**. On a match, the winner’s score is in `score` and every other score is in `alternatives`. On an unknown result, all the category scores are in `alternatives`.
+In C, use [the detailed call](api/c.md#get-scores-and-use-examples) to read scores directly from the result. For a JSON request, set `settings.maxAlternatives` to the **number of categories you sent**. On a match, the winner’s score is in `score` and every other score is in `alternatives`. On an unknown result, all the category scores are in `alternatives`.
 
-Here’s a complete request for the [HTTP endpoint](api/http.md) or the [C function](api/c.md).
+Here’s a complete request for the [HTTP endpoint](api/http.md) or the [C JSON function](api/c.md).
 
 ```json
 {

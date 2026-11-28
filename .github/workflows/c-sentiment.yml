@@ -1,0 +1,62 @@
+name: C sentiment example
+on:
+  pull_request:
+    paths: ['examples/c/**', '.github/workflows/c-sentiment.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  example:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm, macos-15, macos-15-intel, windows-2022, windows-11-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756
+        with:
+          arch: ${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}
+      - name: Run the published build instructions
+        shell: python {0}
+        run: |
+          import hashlib, os, re, subprocess
+          from pathlib import Path
+          guide = Path("examples/c/BUILD.md").read_text(encoding="utf-8")
+          urls = dict(re.findall(r"^\[([\w-]+)\]: (https://\S+)$", guide, re.M))
+          system = os.environ["RUNNER_OS"]
+          platform = {"Windows": "win", "Linux": "linux", "macOS": "mac"}[system]
+          arch = "arm" if os.environ["RUNNER_ARCH"] == "ARM64" else "x64"
+          sdk = urls[f"{platform}-{arch}"]
+          def download(url):
+              path = Path(url.rsplit("/", 1)[1])
+              subprocess.run(["curl", "-fsSL", "--retry", "3", "-o", path, url], check=True)
+              return path
+          sums = download(sdk.rsplit("/", 1)[0] + "/SHA256SUMS").read_text()
+          def verify(path, expected):
+              digest = hashlib.sha256()
+              with path.open("rb") as data:
+                  for block in iter(lambda: data.read(1024 * 1024), b""):
+                      digest.update(block)
+              assert digest.hexdigest() == expected, path
+          sdk_path = download(sdk)
+          verify(sdk_path, next(line.split()[0] for line in sums.splitlines() if line.split()[1] == sdk_path.name))
+          model = download(urls["compact"])
+          model_row = next(row for row in Path("RELEASES.md").read_text(encoding="utf-8").splitlines() if row.startswith("| [Compact]("))
+          verify(model, re.search(r"`([0-9a-f]{64})`", model_row)[1])
+          blocks = re.findall(r"```(?:sh|powershell)\n(.*?)\n```", guide, re.S)
+          commands = blocks[{"Linux": 1, "macOS": 2, "Windows": 3}[system]]
+          if system == "Windows":
+              run = ["pwsh", "-NoProfile", "-Command", "$ErrorActionPreference='Stop'; " + commands]
+          else:
+              run = ["sh", "-ec", commands]
+          lines = subprocess.check_output(run, text=True).strip().splitlines()[-5:]
+          assert lines[0] == "negative", lines
+          scores = dict(line.split(": ") for line in lines[1:])
+          assert set(scores) == {"positive", "negative", "neutral", "no match"}, scores
+          assert abs(sum(map(float, scores.values())) - 1) < 0.00001 and float(scores["negative"]) >= 0.5
+          print("\n".join(lines))
