@@ -21,7 +21,7 @@ classify("This is a terrible movie", categories)
 
 [Python](examples/python/) · [JavaScript / TypeScript](examples/node/) · [Java](examples/java/) · [C](examples/c/) · [C#](examples/csharp/) · [Go](examples/go/) · [Rust](examples/rust/)
 
-The language packages download the model on first use (about 1.6 GB). Classify runs locally, so your text stays on your computer. [Check supported platforms](docs/platforms.md).
+Classify downloads the language model it needs (about 1.6 GB) on first use. Classify runs locally, so your text stays on your computer. [Check supported platforms](docs/platforms.md).
 
 ## Use Classify in your app
 
