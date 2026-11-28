@@ -8,11 +8,10 @@ pip install nativelang-classify
 from nativelang_classify import classify
 
 categories = ["positive", "negative", "neutral"]
-category = classify("This is a terrible movie", categories)
+classify("This is a terrible movie", categories)
 # returns "negative"
-print(category)
 ```
 
-To see how each category scored, run the full example. It gives each category a description and two sample reviews. [Full example](sentiment.py)
+[Use example reviews and get a score for every category](sentiment.py)
 
 [Speed up startup between runs](../../docs/service.md).

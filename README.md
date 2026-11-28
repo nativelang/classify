@@ -11,7 +11,7 @@ Classify helps your code act on text. You define the categories, and Classify pi
 from nativelang_classify import classify
 
 categories = ["positive", "negative", "neutral"]
-category = classify("This is a terrible movie", categories)
+classify("This is a terrible movie", categories)
 # returns "negative"
 ```
 

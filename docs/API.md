@@ -17,12 +17,18 @@ categories = [
     {
         "id": "late",
         "description": "The parcel has not arrived by its promised delivery date.",
-        "examples": ["Delivery was due on Friday. I am still waiting."],
+        "examples": [
+            "Delivery was due on Friday. I am still waiting.",
+            "The promised date passed and tracking still says in transit.",
+        ],
     },
     {
         "id": "marked_delivered",
         "description": "Tracking says the parcel was delivered, but the customer cannot find it.",
-        "examples": ["The tracking page says delivered. There is nothing at my door."],
+        "examples": [
+            "The tracking page says delivered. There is nothing at my door.",
+            "I got a delivery confirmation, but the parcel is missing.",
+        ],
     },
 ]
 

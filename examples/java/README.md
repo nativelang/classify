@@ -25,6 +25,6 @@ public class Sentiment {
 }
 ```
 
-To see how each category scored, run the full example. It gives each category a description and two sample reviews. [Full example](src/main/java/Sentiment.java)
+[Use example reviews and get a score for every category](src/main/java/Sentiment.java)
 
 [Speed up startup between runs](../../docs/service.md).

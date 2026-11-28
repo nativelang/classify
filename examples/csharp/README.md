@@ -15,6 +15,6 @@ string? category = model.Classify(
 Console.WriteLine(category);
 ```
 
-To see how each category scored, run the full example. It gives each category a description and two sample reviews. [Full example](Program.cs)
+[Use example reviews and get a score for every category](Program.cs)
 
 [Speed up startup between runs](../../docs/service.md).

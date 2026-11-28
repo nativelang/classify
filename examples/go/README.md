@@ -27,6 +27,6 @@ func main() {
 }
 ```
 
-To see how each category scored, run the full example. It gives each category a description and two sample reviews. [Full example](main.go)
+[Use example reviews and get a score for every category](main.go)
 
 [Speed up startup between runs](../../docs/service.md).
