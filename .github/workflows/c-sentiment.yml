@@ -36,17 +36,20 @@ jobs:
               path = Path(url.rsplit("/", 1)[1])
               subprocess.run(["curl", "-fsSL", "--retry", "3", "-o", path, url], check=True)
               return path
-          sums = download(sdk.rsplit("/", 1)[0] + "/SHA256SUMS").read_text()
           def verify(path, expected):
               digest = hashlib.sha256()
               with path.open("rb") as data:
                   for block in iter(lambda: data.read(1024 * 1024), b""):
                       digest.update(block)
               assert digest.hexdigest() == expected, path
+          release_guide = Path("RELEASES.md").read_text(encoding="utf-8")
+          checksum_file = download(sdk.rsplit("/", 1)[0] + "/SHA256SUMS")
+          verify(checksum_file, re.search(r"checksum file is `([0-9a-f]{64})`", release_guide)[1])
+          sums = checksum_file.read_text()
           sdk_path = download(sdk)
           verify(sdk_path, next(line.split()[0] for line in sums.splitlines() if line.split()[1] == sdk_path.name))
           model = download(urls["compact"])
-          model_row = next(row for row in Path("RELEASES.md").read_text(encoding="utf-8").splitlines() if row.startswith("| [Compact]("))
+          model_row = next(row for row in release_guide.splitlines() if row.startswith("| [Compact]("))
           verify(model, re.search(r"`([0-9a-f]{64})`", model_row)[1])
           blocks = re.findall(r"```(?:sh|powershell)\n(.*?)\n```", guide, re.S)
           commands = blocks[{"Linux": 1, "macOS": 2, "Windows": 3}[system]]

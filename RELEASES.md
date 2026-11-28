@@ -17,7 +17,7 @@ GitHub also carries the [Compact ZIP](https://github.com/nativelang/classify-art
 
 ## Find the C library for your computer
 
-The [C SDK downloads](examples/c/BUILD.md) include the typed C header and the library for your processor. Download [SHA256SUMS](https://github.com/nativelang/classify-artifacts/releases/download/c-sdk-v0.2.0/SHA256SUMS) and compare the entry for your SDK with its local checksum.
+The [C SDK downloads](examples/c/BUILD.md) include the typed C header and the library for your processor. Download [SHA256SUMS](https://github.com/nativelang/classify-artifacts/releases/download/c-sdk-v0.2.0/SHA256SUMS) and compare the entry for your SDK with its local checksum. The SHA-256 of the checksum file is `c1141cd9701574ffac58baa606446474f9cbc27f9b9cb61bbbe9b65438d760b4`.
 
 | Operating system | Command |
 | --- | --- |
