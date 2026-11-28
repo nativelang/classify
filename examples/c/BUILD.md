@@ -55,7 +55,7 @@ $sdkZip = (Get-Item .\classify-c-sdk-0.2.0-*-pc-windows-msvc.zip).FullName
 Expand-Archive -LiteralPath $sdkZip -DestinationPath sdk
 mkdir model
 tar.exe -xf dm-classify-compact-r3.zip -C model
-cl /nologo /std:c11 /TC /Isdk\include examples\c\sentiment.c sdk\lib\classify_core.lib /Fe:sentiment-example.exe
+cl.exe /nologo /std:c11 /Isdk\include examples\c\sentiment.c /link sdk\lib\classify_core.lib /OUT:sentiment-example.exe
 Copy-Item sdk\bin\classify_core.dll .
 .\sentiment-example.exe model\profile.json
 ```

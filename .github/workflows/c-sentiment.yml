@@ -54,12 +54,14 @@ jobs:
           blocks = re.findall(r"```(?:sh|powershell)\n(.*?)\n```", guide, re.S)
           commands = blocks[{"Linux": 1, "macOS": 2, "Windows": 3}[system]]
           if system == "Windows":
-              run = ["pwsh", "-NoProfile", "-Command", "$ErrorActionPreference='Stop'; " + commands]
+              run = ["pwsh", "-NoProfile", "-Command", "$ErrorActionPreference='Stop'; $PSNativeCommandUseErrorActionPreference=$true; " + commands]
           else:
               run = ["sh", "-ec", commands]
-          lines = subprocess.check_output(run, text=True).strip().splitlines()[-5:]
+          process = subprocess.run(run, stdout=subprocess.PIPE, text=True)
+          print(process.stdout)
+          process.check_returncode()
+          lines = process.stdout.strip().splitlines()[-5:]
           assert lines[0] == "negative", lines
           scores = dict(line.split(": ") for line in lines[1:])
           assert set(scores) == {"positive", "negative", "neutral", "no match"}, scores
           assert abs(sum(map(float, scores.values())) - 1) < 0.00001 and float(scores["negative"]) >= 0.5
-          print("\n".join(lines))
