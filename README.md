@@ -5,7 +5,7 @@
   </picture>
 </h1>
 
-People can say the same thing in many ways. Classify turns their words into a category your code can act on. It runs on your computer, so your text stays there and there are no per-call fees.
+People can say the same thing in many ways. Classify turns their words into a category your code can act on. Classify is free and runs on your computer, so your text stays there.
 
 ```python
 from nativelang_classify import classify
@@ -15,7 +15,7 @@ classify("This is a terrible movie", categories)
 # returns "negative"
 ```
 
-**Could I do this with a local LLM?** Yes. Classify’s language packages download the model for you on first use (about 1.6 GB). You pass text and categories to a function and get back a label you can use in an `if` statement. Classify handles the prompting and interprets the model’s response.
+**Why use Classify?** Install the package and call `classify`. On first use, Classify downloads the model (about 1.6 GB) and runs it locally without a separate model server. It handles the prompt and returns a category your code can use.
 
 <a id="examples"></a>
 
