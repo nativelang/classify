@@ -5,7 +5,7 @@
   </picture>
 </h1>
 
-Classify helps your code act on text. You define the categories, and Classify picks the one that fits.
+People can say the same thing in many ways. Classify turns their words into a category your code can act on. It runs on your computer, so your text stays there and there are no per-call fees.
 
 ```python
 from nativelang_classify import classify
@@ -15,13 +15,15 @@ classify("This is a terrible movie", categories)
 # returns "negative"
 ```
 
+**Could I do this with a local LLM?** Yes. Classify’s language packages download the model for you on first use (about 1.6 GB). You pass text and categories to a function and get back a label you can use in an `if` statement. Classify handles the prompting and interprets the model’s response.
+
 <a id="examples"></a>
 
 ## Try it in your language
 
 [Python](examples/python/) · [JavaScript / TypeScript](examples/node/) · [Java](examples/java/) · [C](examples/c/) · [C#](examples/csharp/) · [Go](examples/go/) · [Rust](examples/rust/)
 
-Classify downloads the language model it needs (about 1.6 GB) on first use. Classify runs locally, so your text stays on your computer. [Check supported platforms](docs/platforms.md).
+[Check supported platforms](docs/platforms.md).
 
 ## Use Classify in your app
 
