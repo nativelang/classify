@@ -37,9 +37,15 @@ print(classify(message, topics))
 # prints "app problem"
 
 message = "Could we move our meeting to Friday?"
-responses = ["accept the meeting time", "decline the meeting", "change the meeting time"]
-print(classify(message, responses))
-# prints "change the meeting time"
+task_types = ["change a meeting", "urgent issue", "email follow-up", "other"]
+task = classify(message, task_types)
+print(task)
+# prints "change a meeting"
+
+if task == "change a meeting":
+    meeting_intents = ["request to reschedule", "confirm meeting", "cancel meeting"]
+    print(classify(message, meeting_intents))
+    # prints "request to reschedule"
 ```
 
 [Python](https://nativelang.ai/docs/?lang=py) · [JavaScript](https://nativelang.ai/docs/?lang=js) · [TypeScript](https://nativelang.ai/docs/?lang=ts) · [Java](https://nativelang.ai/docs/?lang=java) · [C#](https://nativelang.ai/docs/?lang=cs) · [Go](https://nativelang.ai/docs/?lang=go) · [Rust](https://nativelang.ai/docs/?lang=rs) · [C](https://nativelang.ai/docs/?lang=c)
